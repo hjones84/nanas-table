@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Heart, Utensils, MessageCircle, ShieldAlert, Plus, X } from 'lucide-react'
+import { Heart, Utensils, ShieldAlert, Plus, X } from 'lucide-react'
 
 const PREF_ID = '00000000-0000-0000-0000-000000000001'
 
@@ -10,10 +10,8 @@ export default function PreferencesPage() {
   const supabase = supabaseRef.current
   const [dietaryNotes, setDietaryNotes] = useState<string[]>([])
   const [favoriteMeals, setFavoriteMeals] = useState<string[]>([])
-  const [convoStarters, setConvoStarters] = useState<string[]>([])
   const [newDietary, setNewDietary] = useState('')
   const [newMeal, setNewMeal] = useState('')
-  const [newConvo, setNewConvo] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -21,19 +19,17 @@ export default function PreferencesPage() {
       if (data) {
         setDietaryNotes(data.dietary_notes || [])
         setFavoriteMeals(data.favorite_meals || [])
-        setConvoStarters(data.conversation_starters || [])
       }
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function save(updates: { dietary_notes?: string[], favorite_meals?: string[], conversation_starters?: string[] }) {
+  async function save(updates: { dietary_notes?: string[], favorite_meals?: string[] }) {
     setSaving(true)
     await supabase.from('nana_preferences').upsert({
       id: PREF_ID,
       dietary_notes: updates.dietary_notes ?? dietaryNotes,
       favorite_meals: updates.favorite_meals ?? favoriteMeals,
-      conversation_starters: updates.conversation_starters ?? convoStarters,
     })
     setSaving(false)
   }
@@ -64,20 +60,6 @@ export default function PreferencesPage() {
     const updated = favoriteMeals.filter(m => m !== item)
     setFavoriteMeals(updated)
     await save({ favorite_meals: updated })
-  }
-
-  async function addConvo() {
-    if (!newConvo.trim()) return
-    const updated = [...convoStarters, newConvo.trim()]
-    setConvoStarters(updated)
-    setNewConvo('')
-    await save({ conversation_starters: updated })
-  }
-
-  async function removeConvo(item: string) {
-    const updated = convoStarters.filter(c => c !== item)
-    setConvoStarters(updated)
-    await save({ conversation_starters: updated })
   }
 
   function TagInput({ value, onChange, onAdd, placeholder }: {
@@ -149,14 +131,6 @@ export default function PreferencesPage() {
           <Chips items={favoriteMeals} onRemove={removeMeal} />
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-100">
-          <div className="flex items-center gap-2 mb-3">
-            <MessageCircle className="w-5 h-5 text-orange-600" />
-            <h2 className="font-semibold text-orange-900">Conversation Starters</h2>
-          </div>
-          <TagInput value={newConvo} onChange={setNewConvo} onAdd={addConvo} placeholder='e.g. "Ask about Italy in 1974"' />
-          <Chips items={convoStarters} onRemove={removeConvo} />
-        </div>
       </div>
     </div>
   )

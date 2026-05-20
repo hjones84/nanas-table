@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { DinnerEvent } from '@/lib/types'
-import { Plus, Clock, ChefHat, CheckCircle, Pencil, Trash2, X } from 'lucide-react'
+import { Plus, Clock, ChefHat, CheckCircle, Pencil, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 function formatDate(dateStr: string) {
   const date = new Date(dateStr + 'T12:00:00')
@@ -17,6 +17,82 @@ function formatTime(timeStr: string) {
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
+function MonthCalendar({ dinners, onSelectDate }: { dinners: DinnerEvent[], onSelectDate: (date: string) => void }) {
+  const today = new Date()
+  const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1))
+
+  const year = viewDate.getFullYear()
+  const month = viewDate.getMonth()
+  const firstDay = new Date(year, month, 1).getDay()
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+  const dinnerDates = new Set(dinners.map(d => d.date))
+  const todayStr = today.toISOString().split('T')[0]
+
+  function prevMonth() { setViewDate(new Date(year, month - 1, 1)) }
+  function nextMonth() { setViewDate(new Date(year, month + 1, 1)) }
+
+  function toDateStr(day: number) {
+    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  }
+
+  const monthName = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+
+  return (
+    <div className="bg-white rounded-2xl p-4 shadow-sm border border-amber-100 mb-4">
+      <div className="flex items-center justify-between mb-3">
+        <button onClick={prevMonth} className="p-1.5 hover:bg-amber-50 rounded-lg text-orange-600">
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <p className="font-semibold text-orange-900">{monthName}</p>
+        <button onClick={nextMonth} className="p-1.5 hover:bg-amber-50 rounded-lg text-orange-600">
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="grid grid-cols-7 mb-1">
+        {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => (
+          <div key={d} className="text-center text-xs font-medium text-gray-400 py-1">{d}</div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-y-1">
+        {Array.from({ length: firstDay }).map((_, i) => <div key={`empty-${i}`} />)}
+        {Array.from({ length: daysInMonth }).map((_, i) => {
+          const day = i + 1
+          const dateStr = toDateStr(day)
+          const hasDinner = dinnerDates.has(dateStr)
+          const isPast = dateStr < todayStr
+          const isToday = dateStr === todayStr
+          return (
+            <button
+              key={day}
+              onClick={() => !isPast && onSelectDate(dateStr)}
+              disabled={isPast}
+              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-lg text-sm font-medium transition-colors
+                ${isPast ? 'text-gray-300 cursor-default' : ''}
+                ${isToday && !hasDinner ? 'bg-amber-100 text-orange-700' : ''}
+                ${hasDinner ? 'bg-orange-600 text-white' : ''}
+                ${!isPast && !hasDinner && !isToday ? 'hover:bg-amber-50 text-gray-700' : ''}
+              `}
+            >
+              {day}
+            </button>
+          )
+        })}
+      </div>
+      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-amber-50">
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-full bg-orange-600" />
+          <span className="text-xs text-gray-500">Dinner scheduled</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-full bg-amber-100" />
+          <span className="text-xs text-gray-500">Today</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function DinnerList({ dinners, currentUserId }: { dinners: DinnerEvent[], currentUserId: string }) {
   const router = useRouter()
   const supabase = createClient()
@@ -27,9 +103,9 @@ export default function DinnerList({ dinners, currentUserId }: { dinners: Dinner
   const [formMeal, setFormMeal] = useState('')
   const [loading, setLoading] = useState(false)
 
-  function openAdd() {
+  function openAdd(date = '') {
     setEditingDinner(null)
-    setFormDate('')
+    setFormDate(date)
     setFormTime('18:00')
     setFormMeal('')
     setShowModal(true)
@@ -79,6 +155,7 @@ export default function DinnerList({ dinners, currentUserId }: { dinners: Dinner
 
   return (
     <>
+      <MonthCalendar dinners={dinners} onSelectDate={(date) => openAdd(date)} />
       <div className="space-y-3">
         {dinners.length === 0 && (
           <div className="text-center py-16 text-orange-300">
@@ -138,7 +215,7 @@ export default function DinnerList({ dinners, currentUserId }: { dinners: Dinner
       </div>
 
       <button
-        onClick={openAdd}
+        onClick={() => openAdd()}
         className="fixed bottom-24 right-4 bg-orange-600 hover:bg-orange-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-colors z-10"
       >
         <Plus className="w-7 h-7" />

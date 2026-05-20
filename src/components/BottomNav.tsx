@@ -1,12 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarDays, BookHeart, Heart, User } from 'lucide-react'
+import { CalendarDays, BookHeart, Heart, User, Users } from 'lucide-react'
 
 const tabs = [
   { href: '/dashboard', icon: CalendarDays, label: 'Calendar' },
   { href: '/memory', icon: BookHeart, label: 'Memories' },
   { href: '/preferences', icon: Heart, label: 'Nana' },
+  { href: '/members', icon: Users, label: 'Members' },
   { href: '/profile', icon: User, label: 'Profile' },
 ]
 
