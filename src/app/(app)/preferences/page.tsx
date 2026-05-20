@@ -1,7 +1,9 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Heart, Utensils, ShieldAlert, Plus, X } from 'lucide-react'
+import { Heart, Utensils, ShieldAlert, Plus, X, ShoppingCart } from 'lucide-react'
+import ShoppingList from '@/components/ShoppingList'
+import { ShoppingItem } from '@/lib/types'
 
 const PREF_ID = '00000000-0000-0000-0000-000000000001'
 
@@ -12,6 +14,8 @@ export default function PreferencesPage() {
   const [favoriteMeals, setFavoriteMeals] = useState<string[]>([])
   const [newDietary, setNewDietary] = useState('')
   const [newMeal, setNewMeal] = useState('')
+  const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([])
+  const [userName, setUserName] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -20,6 +24,14 @@ export default function PreferencesPage() {
         setDietaryNotes(data.dietary_notes || [])
         setFavoriteMeals(data.favorite_meals || [])
       }
+    })
+    supabase.from('shopping_items').select('*').order('created_at', { ascending: true }).then(({ data }) => {
+      if (data) setShoppingItems(data)
+    })
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('profiles').select('name').eq('id', user.id).single().then(({ data }) => {
+        if (data) setUserName(data.name)
+      })
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -131,6 +143,14 @@ export default function PreferencesPage() {
           <Chips items={favoriteMeals} onRemove={removeMeal} />
         </div>
 
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-100">
+          <div className="flex items-center gap-2 mb-3">
+            <ShoppingCart className="w-5 h-5 text-orange-600" />
+            <h2 className="font-semibold text-orange-900">Nana&apos;s Shopping List</h2>
+          </div>
+          <p className="text-xs text-gray-400 mb-3">Items Nana has requested — check them off when you grab them</p>
+          <ShoppingList items={shoppingItems} currentUserName={userName} isNana={false} />
+        </div>
       </div>
     </div>
   )

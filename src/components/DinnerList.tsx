@@ -93,7 +93,12 @@ function MonthCalendar({ dinners, onSelectDate }: { dinners: DinnerEvent[], onSe
   )
 }
 
-export default function DinnerList({ dinners, currentUserId }: { dinners: DinnerEvent[], currentUserId: string }) {
+export default function DinnerList({ dinners, currentUserId, recentMeals, streak }: {
+  dinners: DinnerEvent[]
+  currentUserId: string
+  recentMeals: string[]
+  streak: number
+}) {
   const router = useRouter()
   const supabase = createClient()
   const [showModal, setShowModal] = useState(false)
@@ -155,6 +160,15 @@ export default function DinnerList({ dinners, currentUserId }: { dinners: Dinner
 
   return (
     <>
+      {streak > 0 && (
+        <div className="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 mb-4 flex items-center gap-3">
+          <span className="text-2xl">🔥</span>
+          <div>
+            <p className="font-bold text-orange-900">{streak} week streak!</p>
+            <p className="text-xs text-orange-600">Nana has had family over {streak} week{streak !== 1 ? 's' : ''} in a row</p>
+          </div>
+        </div>
+      )}
       <MonthCalendar dinners={dinners} onSelectDate={(date) => openAdd(date)} />
       <div className="space-y-3">
         {dinners.length === 0 && (
@@ -263,6 +277,23 @@ export default function DinnerList({ dinners, currentUserId }: { dinners: Dinner
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"
                   placeholder="e.g. Chicken parmigiana from Mario's — her favorite!"
                 />
+                {recentMeals.length > 0 && (
+                  <div className="mt-2">
+                    <p className="text-xs text-gray-400 mb-1.5">Recently brought:</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {recentMeals.map((meal, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setFormMeal(meal)}
+                          className="text-xs bg-amber-50 border border-amber-200 text-orange-700 px-2.5 py-1 rounded-full hover:bg-amber-100 transition-colors"
+                        >
+                          {meal}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               <button
                 type="submit"

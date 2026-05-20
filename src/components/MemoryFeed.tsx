@@ -21,6 +21,7 @@ export default function MemoryFeed({ memories, currentUserId }: { memories: Memo
   const supabase = createClient()
   const [showModal, setShowModal] = useState(false)
   const [caption, setCaption] = useState('')
+  const [rating, setRating] = useState<number | null>(null)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -52,10 +53,12 @@ export default function MemoryFeed({ memories, currentUserId }: { memories: Memo
       author_id: currentUserId,
       caption,
       photo_url,
+      rating,
     })
     setLoading(false)
     setShowModal(false)
     setCaption('')
+    setRating(null)
     setPhotoFile(null)
     setPhotoPreview(null)
     router.refresh()
@@ -83,6 +86,13 @@ export default function MemoryFeed({ memories, currentUserId }: { memories: Memo
                 <span className="font-semibold text-orange-900 text-sm">{(memory.author as any)?.name}</span>
                 <span className="text-xs text-gray-400">{formatTimeAgo(memory.created_at)}</span>
               </div>
+              {memory.rating && (
+                <div className="flex gap-0.5 mb-1">
+                  {[1,2,3,4,5].map(s => (
+                    <span key={s} className={`text-base ${s <= memory.rating! ? 'text-yellow-400' : 'text-gray-200'}`}>★</span>
+                  ))}
+                </div>
+              )}
               <p className="text-gray-700 text-sm leading-relaxed">{memory.caption}</p>
             </div>
           </div>
@@ -106,6 +116,19 @@ export default function MemoryFeed({ memories, currentUserId }: { memories: Memo
               </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">How did Nana enjoy the meal?</label>
+                <div className="flex gap-2">
+                  {[1,2,3,4,5].map(s => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setRating(s)}
+                      className={`text-3xl transition-transform hover:scale-110 ${s <= (rating || 0) ? 'text-yellow-400' : 'text-gray-200'}`}
+                    >★</button>
+                  ))}
+                </div>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Caption</label>
                 <textarea

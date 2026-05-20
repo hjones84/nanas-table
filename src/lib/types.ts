@@ -23,7 +23,7 @@ export interface NanaPreferences {
   id: string
   dietary_notes: string[]
   favorite_meals: string[]
-  conversation_starters: string[]
+  thinking_of_you: { date: string; senders: string[] }
   updated_at: string
 }
 
@@ -33,9 +33,18 @@ export interface MemoryEntry {
   author_id: string
   photo_url: string | null
   caption: string
+  rating: number | null
   created_at: string
   author?: Profile
   dinner_event?: DinnerEvent
+}
+
+export interface ShoppingItem {
+  id: string
+  item: string
+  grabbed: boolean
+  grabbed_by_name: string | null
+  created_at: string
 }
 
 export interface PushSubscriptionRecord {
